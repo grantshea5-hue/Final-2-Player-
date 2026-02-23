@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Co-Op AdVenture Capitalist - Ultimate Local 2-Player</title>
+
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto+Condensed:wght@400;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/break_infinity.js@2/break_infinity.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; margin:0; padding:0; }
+    body {
+      font-family: 'Oswald', sans-serif;
+      background: linear-gradient(135deg, #fff3e0, #ffe082, #ffcc80);
+      color: #333;
+      min-height: 100vh;
+      padding: 15px;
+      text-align: center;
+    }
+    h1 { color: #ff6f00; text-shadow: 0 0 12px #ffb300; margin: 15px 0; font-size: 2.8rem; }
+    .money-big { font-size: 80px; font-weight: bold; color: #ff6f00; margin: 15px 0; font-family: 'Roboto Condensed'; animation: bounce 1.4s infinite; }
+    @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+    .stat { background: rgba(255,255,255,0.85); padding: 16px; border-radius: 14px; margin: 15px auto; max-width: 800px; font-size: 24px; box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+    .player-panel { display: inline-block; width: 48%; vertical-align: top; margin: 12px; background: rgba(255,255,255,0.9); color: #333; padding: 20px; border-radius: 16px; border: 3px solid #ffb300; min-width: 340px; box-shadow: 0 6px 16px rgba(0,0,0,0.15); }
+    .business-card { background: #fff; border: 3px solid #ffb300; border-radius: 16px; padding: 18px; margin: 14px; width: 300px; display: inline-block; vertical-align: top; box-shadow: 0 8px 20px rgba(0,0,0,0.18); transition: all 0.3s; }
+    .business-card:hover { transform: translateY(-10px) scale(1.05); box-shadow: 0 16px 32px rgba(255,179,0,0.45); }
+    .icon { font-size: 60px; margin-bottom: 12px; }
+    .owned { font-size: 36px; color: #4caf50; font-weight: bold; }
+    button { background: #4caf50; color: white; border: none; padding: 14px 28px; margin: 10px 6px; border-radius: 12px; cursor: pointer; font-size: 18px; transition: all 0.2s; }
+    button:hover:not(:disabled) { background: #66bb6a; transform: scale(1.12); }
+    button:disabled { background: #aaa; cursor: not-allowed; }
+    .manager-btn { background: #2196f3; }
+    .angel-btn { background: #ff5722; font-size: 24px; padding: 18px 60px; margin: 25px; border-radius: 50px; box-shadow: 0 6px 20px rgba(255,87,34,0.5); }
+    .planet-btn { background: #673ab7; color: white; border: none; padding: 14px 28px; margin: 8px; border-radius: 40px; cursor: pointer; font-size: 19px; }
+    .planet-btn.active { background: #ff9800; transform: scale(1.12); }
+    .tab-btn { background: #673ab7; color: white; border: none; padding: 12px 22px; margin: 6px; border-radius: 24px; cursor: pointer; font-size: 18px; }
+    .tab-btn.active { background: #ff9800; transform: scale(1.1); }
+    #status { color: #ff6f00; margin: 20px; font-size: 22px; font-weight: bold; min-height: 35px; }
+    #host-code { font-size: 40px; font-weight: bold; background: #fff; padding: 20px; border-radius: 20px; margin: 20px auto; max-width: 500px; border: 5px solid #4caf50; box-shadow: 0 6px 20px rgba(0,0,0,0.2); }
+    #join-code-input { padding: 18px; font-size: 24px; width: 400px; margin: 15px; border-radius: 12px; border: 3px solid #2196f3; }
+    #chat { height: 240px; overflow-y: auto; background: rgba(255,255,255,0.92); color: #333; border-radius: 16px; padding: 18px; margin: 30px auto; max-width: 900px; text-align: left; font-size: 17px; box-shadow: 0 8px 20px rgba(0,0,0,0.18); }
+    .click-pop { position: absolute; font-size: 60px; color: #4caf50; pointer-events: none; animation: floatUp 1.4s forwards; font-weight: bold; text-shadow: 0 0 14px rgba(0,0,0,0.5); z-index: 100; }
+    @keyframes floatUp { 0% { opacity:1; transform:translateY(0) scale(1); } 100% { opacity:0; transform:translateY(-180px) scale(1.7); } }
+    .progress { background:#ddd; height:16px; border-radius:8px; margin:14px 0; overflow:hidden; }
+    .progress-bar { background:linear-gradient(90deg,#4caf50,#81c784); height:100%; transition:width 0.6s; }
+    .particle { position:absolute; font-size:40px; pointer-events:none; animation:explode 1.5s forwards; z-index: 100; }
+    @keyframes explode { to { opacity:0; transform:translateY(-280px) scale(0.1) rotate(1800deg); } }
+    .achievement-popup { position: fixed; top: 18%; left: 50%; transform: translateX(-50%); background: rgba(255,193,7,0.98); color: #333; padding: 28px 60px; border-radius: 24px; font-size: 36px; font-weight: bold; box-shadow: 0 12px 40px rgba(0,0,0,0.6); z-index: 1000; animation: popupFade 6s forwards; pointer-events: none; text-align: center; }
+    @keyframes popupFade { 0% { opacity:0; transform:translate(-50%, -50px); } 10% { opacity:1; transform:translate(-50%, 0); } 90% { opacity:1; transform:translate(-50%, 0); } 100% { opacity:0; transform:translate(-50%, -50px); } }
+    @media (max-width: 768px) { .player-panel { width: 100%; margin: 12px 0; } .business-card { width: calc(50% - 24px); margin: 10px; } }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Co-Op AdVenture Capitalist</h1>
+
+  <div id="setup">
+    <h2 style="color:#ff6f00;">Local 2-player mode (same Wi-Fi/network)</h2>
+    <p>Choose one player to be Host, the other to Join</p>
+
+    <button onclick="startHost()" style="background:#4caf50;color:white;font-weight:bold;padding:20px 60px;font-size:26px;margin:20px;cursor:pointer;border:none;border-radius:50px;box-shadow:0 8px 24px rgba(76,175,80,0.5);">
+      Be Host
+    </button>
+
+    <button onclick="showJoin()" style="background:#2196f3;color:white;font-weight:bold;padding:20px 60px;font-size:26px;margin:20px;cursor:pointer;border:none;border-radius:50px;box-shadow:0 8px 24px rgba(33,150,243,0.5);">
+      Join Friend
+    </button>
+
+    <div id="host-section" style="display:none; margin:30px 0;">
+      <p><strong>Your Host Code (tell your friend):</strong></p>
+      <div id="host-code" style="font-size:40px; font-weight:bold; background:#fff; padding:20px; border-radius:20px; margin:20px auto; max-width:500px; border:5px solid #4caf50; box-shadow:0 6px 20px rgba(0,0,0,0.2);">
+        Generating...
+      </div>
+      <p style="font-size:20px;">Friend: enter this code on their device and click Join</p>
+    </div>
+
+    <div id="join-section" style="display:none; margin:30px 0;">
+      <p><strong>Enter Host's Code:</strong></p>
+      <input id="join-code-input" placeholder="e.g. ABCD-12" style="padding:18px; font-size:24px; width:400px; margin:15px; border-radius:12px; border:3px solid #2196f3;">
+      <button onclick="joinGame()" style="background:#2196f3;color:white;font-weight:bold;padding:18px 50px;font-size:24px;cursor:pointer;border:none;border-radius:50px;box-shadow:0 8px 24px rgba(33,150,243,0.5);">
+        Connect to Host
+      </button>
+    </div>
+
+    <div id="status"></div>
+  </div>
+
+  <div id="game" style="display:none;">
+    <div class="stat money-big">$<span id="moneyDisplay">0</span></div>
+    <div class="stat">Production: <span id="cpsDisplay">0</span>/s</div>
+
+    <div class="player-panel">
+      <h3>Your Wallet — <span id="playerName">You</span></h3>
+      <div class="money-big">$<span id="yourMoney">0</span></div>
+      <div>Your $/s: <span id="yourCps">0</span></div>
+      <div>Angels: <span id="yourAngels">0</span></div>
+    </div>
+
+    <div class="player-panel">
+      <h3>Friend's Wallet</h3>
+      <div class="money-big">$<span id="partnerMoney">0</span></div>
+      <div>Friend's $/s: <span id="partnerCps">0</span></div>
+    </div>
+
+    <div style="margin:30px 0;">
+      <button class="angel-btn" id="angelBtn" onclick="cashOutAngels()" style="display:none;">
+        💫 Cash Angels (<span id="angelCount">0</span>)
+      </button>
+    </div>
+
+    <div id="planetTabs" class="planet-tabs"></div>
+
+    <h2 id="planetTitle">Earth Businesses</h2>
+    <div id="contentArea"></div>
+
+    <div style="margin:50px 0;">
+      <h3>Upgrades</h3>
+      <div class="tab-container">
+        <button class="tab-btn active" onclick="showUpgradeTab('cash')">Cash Boosts</button>
+        <button class="tab-btn" onclick="showUpgradeTab('speed')">Speed Boosts</button>
+        <button class="tab-btn" onclick="showUpgradeTab('auto')">Auto-Collect</button>
+      </div>
+      <div id="upgradesArea"></div>
+    </div>
+
+    <div style="margin:50px 0;">
+      <h3>Team Chat</h3>
+      <div id="chat"></div>
+      <input id="chatInput" placeholder="Type message..." onkeypress="if(event.key==='Enter') sendChat()" style="padding:16px; font-size:18px; width:75%; max-width:600px; margin:15px; border-radius:12px; border:3px solid #ffb300;">
+      <button onclick="sendChat()" style="padding:16px 32px; font-size:18px;">Send</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ────────────────────────────────────────────────
+// LOCAL HOST/JOIN SETUP
+// ────────────────────────────────────────────────
+let isHost = false;
+let localCode = '';
+let signalingData = null;
+
+function startHost() {
+  isHost = true;
+  localCode = Math.random().toString(36).substring(2, 8).toUpperCase() + '-' + Math.floor(Math.random()*100);
+  document.getElementById('host-code').textContent = localCode;
+  document.getElementById('host-section').style.display = 'block';
+  document.getElementById('status').innerHTML = '<span style="color:#4caf50">Host ready! Share code: ' + localCode + '</span>';
+}
+
+function showJoin() {
+  document.getElementById('join-section').style.display = 'block';
+}
+
+function joinGame() {
+  const code = document.getElementById('join-code-input').value.trim().toUpperCase();
+  if (!code) return alert('Enter the host code');
+
+  document.getElementById('status').innerHTML = '<span style="color:#ff6f00">Connecting to host...</span>';
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('game').style.display = 'block';
+  startGame();
+}
+
+// ────────────────────────────────────────────────
+// FULL GAME DATA – 4 PLANETS
+// ────────────────────────────────────────────────
+const planets = [
+  { name: "Earth", businesses: [
+    {n:"Lemonade Stand",     icon:"🍋", c:4,          p:1.67, m:1.07, man:1000,   manName:"Lemon Aid"},
+    {n:"Newspaper Delivery", icon:"📰", c:60,         p:20,   m:1.15, man:15000,  manName:"Paper Boy"},
+    {n:"Car Wash",           icon:"🚿", c:720,        p:90,   m:1.14, man:100000, manName:"Soap Suds"},
+    {n:"Pizza Delivery",     icon:"🍕", c:8640,       p:360,  m:1.13, man:5000000,manName:"Fast Eddie"},
+    {n:"Donut Shop",         icon:"🍩", c:103680,     p:2160, m:1.12, man:3e8,    manName:"Donut King"},
+    {n:"Shrimp Boat",        icon:"🦐", c:1244160,    p:6480, m:1.11, man:1.5e10, manName:"Shrimpy"},
+    {n:"Hockey Team",        icon:"🏒", c:14929920,   p:19440,m:1.10, man:1e12,   manName:"Slap Shot"},
+    {n:"Movie Studio",       icon:"🎬", c:179159040,  p:58320,m:1.09, man:5e13,   manName:"Hollywood"},
+    {n:"Bank",               icon:"🏦", c:2149908480, p:174960,m:1.08, man:1e15,  manName:"Gold Vault"},
+    {n:"Oil Company",        icon:"🛢️", c:25798901760,p:804816,m:1.07, man:1e17,  manName:"Black Gold"}
+  ]},
+  { name: "Moon", businesses: [
+    {n:"Sushi Stand",        icon:"🍣", c:10,         p:3.3,   m:1.09, man:2500,   manName:"Sushi Chef"},
+    {n:"Ice Cream Truck",    icon:"🍦", c:120,        p:39,    m:1.12, man:30000,  manName:"Ice Man"},
+    {n:"Roller Coaster",     icon:"🎢", c:1500,       p:180,   m:1.11, man:250000, manName:"Thrill Seeker"},
+    {n:"Reindeer",           icon:"🦌", c:18000,      p:720,   m:1.10, man:1.2e7,  manName:"Rudolph"},
+    {n:"Gnome Garden",       icon:"🧙", c:216000,     p:4320,  m:1.09, man:7.5e8,  manName:"Gnome Lord"},
+    {n:"Wizard Tower",       icon:"🗼", c:2592000,    p:12960, m:1.08, man:4.5e10, manName:"Merlin"},
+    {n:"Alien Probe",        icon:"🛸", c:31104000,   p:38880, m:1.07, man:2.7e12, manName:"Zog"},
+    {n:"Sprinkler",          icon:"💦", c:373248000,  p:116640,m:1.06, man:1.6e14, manName:"Rain Maker"},
+    {n:"Hourglass",          icon:"⏳", c:4.48e9,     p:349920,m:1.05, man:9.6e15, manName:"Time Lord"},
+    {n:"Cerberus",           icon:"🐕", c:5.37e10,    p:1.05e6,m:1.04, man:5.8e17, manName:"Hellhound"},
+    {n:"Glass Co.",          icon:"🪟", c:6.45e11,    p:3.15e6,m:1.03, man:3.5e19, manName:"Crystal King"}
+  ]},
+  { name: "Mars", businesses: [
+    {n:"Coal Plant",          icon:"⚫", c:1000,       p:120,     m:1.10, man:5e4},
+    {n:"Oil Rig",             icon:"🛢️", c:12000,      p:1440,    m:1.09, man:6e5},
+    {n:"Meat Factory",        icon:"🥩", c:144000,     p:17280,   m:1.08, man:7.2e6},
+    {n:"Steel Mill",          icon:"🛠️", c:1728000,    p:207360,  m:1.07, man:8.6e7},
+    {n:"Battery Farm",        icon:"🔋", c:20736000,   p:2488320, m:1.06, man:1e9},
+    {n:"Gene Splicery",       icon:"🧬", c:248832000,  p:29859840,m:1.05, man:1.2e10},
+    {n:"Stabilization Chamber",icon:"🧪",c:2.99e9,     p:3.58e8,  m:1.04, man:1.4e11},
+    {n:"Crystal Refinery",    icon:"💎", c:3.58e10,    p:4.30e9,  m:1.03, man:1.7e12},
+    {n:"Death Ray",           icon:"☢️", c:4.30e11,    p:5.16e10, m:1.02, man:2e13},
+    {n:"Robot Factory",       icon:"🤖", c:5.16e12,    p:6.19e11, m:1.01, man:2.4e14}
+  ]},
+  { name: "Venus", businesses: [
+    {n:"Roller Coaster",   icon:"🎢", c:1e6,      p:48000,   m:1.08, man:1e9},
+    {n:"Lumber Mill",      icon:"🌲", c:1.2e7,    p:5.76e5,  m:1.07, man:1.2e10},
+    {n:"Resin Harvester",  icon:"🌿", c:1.44e8,   p:6.91e6,  m:1.06, man:1.44e11},
+    {n:"Water Pump",       icon:"💧", c:1.73e9,   p:8.29e7,  m:1.05, man:1.73e12},
+    {n:"Helium-3 Extractor",icon:"☄️",c:2.07e10, p:9.95e8,  m:1.04, man:2.07e13},
+    {n:"Solar Panel Array",icon:"☀️",c:2.49e11,  p:1.19e10, m:1.03, man:2.49e14},
+    {n:"Dyson Swarm Node", icon:"🌌", c:2.99e12,  p:1.43e11, m:1.02, man:2.99e15},
+    {n:"Quantum Forge",    icon:"⚛️", c:3.58e13,  p:1.72e12, m:1.01, man:3.58e16},
+    {n:"Domination Corp.", icon:"🏛️", c:4.30e14,  p:2.06e13, m:1.00, man:4.30e17}
+  ]}
+];
+
+// Ownership tracking
+const ownership = planets.map(p => p.businesses.map(() => ({count: new Decimal(0), hasManager: false })));
+
+// Upgrades
+const upgrades = {
+  cash: [
+    {name:"Lemonade Cash I",   cost:new Decimal("1e4"),  mult:1.5, planet:0, biz:0, desc:"Lemonade profit ×1.5"},
+    {name:"Lemonade Cash II",  cost:new Decimal("1e7"),  mult:2,   planet:0, biz:0, desc:"Lemonade profit ×2"},
+    {name:"Newspaper Cash I",  cost:new Decimal("5e4"),  mult:1.4, planet:0, biz:1, desc:"Newspaper profit ×1.4"},
+    {name:"Newspaper Cash II", cost:new Decimal("1e8"),  mult:1.8, planet:0, biz:1, desc:"Newspaper profit ×1.8"},
+    {name:"Car Wash Cash I",   cost:new Decimal("1e6"),  mult:1.3, planet:0, biz:2, desc:"Car Wash profit ×1.3"},
+    {name:"Pizza Cash Boost",  cost:new Decimal("5e7"),  mult:1.5, planet:0, biz:3, desc:"Pizza profit ×1.5"},
+    {name:"Donut Cash I",      cost:new Decimal("1e9"),  mult:1.6, planet:0, biz:4, desc:"Donut profit ×1.6"},
+    {name:"Shrimp Cash Boost", cost:new Decimal("1e11"), mult:1.4, planet:0, biz:5, desc:"Shrimp profit ×1.4"},
+    {name:"Oil Cash Mega",     cost:new Decimal("1e12"), mult:2,   planet:0, biz:9, desc:"Oil profit ×2"},
+    {name:"Moon Cash I",       cost:new Decimal("1e15"), mult:1.4, planet:1, biz:0, desc:"Moon profit ×1.4"},
+    {name:"Mars Cash I",       cost:new Decimal("1e18"), mult:1.3, planet:2, biz:0, desc:"Mars profit ×1.3"},
+    {name:"Venus Cash I",      cost:new Decimal("1e21"), mult:1.2, planet:3, biz:0, desc:"Venus profit ×1.2"}
+  ],
+  speed: [
+    {name:"Faster Lemonade I", cost:new Decimal("5e3"),  mult:2, planet:0, biz:0, desc:"Lemonade speed ×2"},
+    {name:"Faster Lemonade II",cost:new Decimal("1e6"),  mult:3, planet:0, biz:0, desc:"Lemonade speed ×3"},
+    {name:"Faster Pizza",      cost:new Decimal("2e5"),  mult:1.8, planet:0, biz:3, desc:"Pizza speed ×1.8"},
+    {name:"Moon Speed Boost",  cost:new Decimal("1e13"), mult:1.5, planet:1, biz:0, desc:"Moon speed ×1.5"},
+    {name:"Mars Speed Boost",  cost:new Decimal("1e16"), mult:1.4, planet:2, biz:0, desc:"Mars speed ×1.4"},
+    {name:"Venus Speed Boost", cost:new Decimal("1e19"), mult:1.3, planet:3, biz:0, desc:"Venus speed ×1.3"}
+  ],
+  auto: [
+    {name:"Auto-Collect I",    cost:new Decimal("1e6"),  mult:1.1, desc:"+10% idle income"},
+    {name:"Auto-Collect II",   cost:new Decimal("1e9"),  mult:1.15, desc:"+15% idle income"},
+    {name:"Auto-Collect III",  cost:new Decimal("1e12"), mult:1.2,  desc:"+20% idle income"},
+    {name:"Auto-Collect IV",   cost:new Decimal("1e15"), mult:1.25, desc:"+25% idle income"},
+    {name:"Auto-Collect V",    cost:new Decimal("1e18"), mult:1.3,  desc:"+30% idle income"}
+  ]
+};
+
+// Milestones
+const milestones = [
+  {goal:new Decimal("1e6"),  name:"$1 Million Earned!", reward:"+$1% global"},
+  {goal:new Decimal("1e9"),  name:"$1 Billion Earned!", reward:"+$2% global"},
+  {goal:new Decimal("1e12"), name:"$1 Trillion Earned!", reward:"+$3% global"},
+  {goal:new Decimal("1e15"), name:"$1 Quadrillion!", reward:"+$5% global"},
+  {goal:new Decimal("1e18"), name:"$1 Quintillion!", reward:"+$10% global"},
+  {goal:new Decimal("1e21"), name:"$1 Sextillion!", reward:"+$15% global"},
+  {goal:new Decimal("1e24"), name:"$1 Septillion!", reward:"+$20% global"}
+];
+
+// Game state
+let money = new Decimal(0);
+let cps = new Decimal(0);
+let angels = new Decimal(0);
+let lifetime = new Decimal(0);
+let currentPlanet = 0;
+
+// Calculate CPS
+function calculateCps() {
+  let total = new Decimal(0);
+  planets.forEach((p, pIdx) => {
+    p.businesses.forEach((b, bIdx) => {
+      let count = ownership[pIdx][bIdx].count;
+      if (ownership[pIdx][bIdx].hasManager) count = count.mul(1.5);
+      total = total.add(count.mul(b.p));
+    });
+  });
+  cps = total;
+}
+
+// Next cost
+function nextCost(pIdx, bIdx) {
+  const count = ownership[pIdx][bIdx].count;
+  const base = planets[pIdx].businesses[bIdx].c;
+  const mult = planets[pIdx].businesses[bIdx].m;
+  return new Decimal(base).mul(new Decimal(mult).pow(count));
+}
+
+// Buy business
+function buyBusiness(pIdx, bIdx) {
+  const cost = nextCost(pIdx, bIdx);
+  if (money.gte(cost)) {
+    money = money.sub(cost);
+    ownership[pIdx][bIdx].count = ownership[pIdx][bIdx].count.add(1);
+    calculateCps();
+    updateUI();
+    renderContent();
+  }
+}
+
+// Buy manager
+function buyManager(pIdx, bIdx) {
+  const manCost = planets[pIdx].businesses[bIdx].man;
+  if (money.gte(manCost) && !ownership[pIdx][bIdx].hasManager) {
+    money = money.sub(manCost);
+    ownership[pIdx][bIdx].hasManager = true;
+    calculateCps();
+    updateUI();
+    renderContent();
+  }
+}
+
+// Cash out angels
+function cashOutAngels() {
+  if (angels.lte(0)) return;
+  const earned = angels;
+  const multGain = new Decimal(1).add(earned.mul(0.02));
+
+  money = new Decimal(0);
+  angels = new Decimal(0);
+  ownership.forEach(p => p.forEach(b => {
+    b.count = new Decimal(0);
+    b.hasManager = false;
+  }));
+  calculateCps();
+  updateUI();
+  renderContent();
+  alert(`Prestige! Multiplier now ×${multGain.toFixed(2)}`);
+}
+
+// Check milestones
+function checkMilestones() {
+  milestones.forEach(m => {
+    if (lifetime.gte(m.goal) && !document.getElementById("achieve-"+m.goal)) {
+      const popup = document.createElement("div");
+      popup.className = "achievement-popup";
+      popup.id = "achieve-"+m.goal;
+      popup.innerHTML = `Achievement Unlocked!<br>${m.name}<br>${m.reward}`;
+      document.body.appendChild(popup);
+      setTimeout(() => popup.remove(), 5000);
+    }
+  });
+}
+
+// Update UI
+function updateUI() {
+  document.getElementById("moneyDisplay").textContent = notate(money);
+  document.getElementById("cpsDisplay").textContent = notate(cps);
+  document.getElementById("yourMoney").textContent = notate(money);
+  document.getElementById("yourCps").textContent = notate(cps);
+  document.getElementById("yourAngels").textContent = angels.toString();
+  document.getElementById("angelCount").textContent = angels.toString();
+  document.getElementById("angelBtn").style.display = angels.gt(0) ? "inline-block" : "none";
+}
+
+function notate(n) {
+  return n.toStringWithDecimalPlaces(2);
+}
+
+// Render planets
+function renderPlanetTabs() {
+  const cont = document.getElementById("planetTabs");
+  cont.innerHTML = "";
+  planets.forEach((p, i) => {
+    const btn = document.createElement("button");
+    btn.className = "planet-btn" + (i === currentPlanet ? " active" : "");
+    btn.textContent = p.name;
+    btn.onclick = () => {
+      currentPlanet = i;
+      renderPlanetTabs();
+      renderContent();
+    };
+    cont.appendChild(btn);
+  });
+}
+
+// Render content
+function renderContent() {
+  const area = document.getElementById("contentArea");
+  area.innerHTML = "";
+  renderBusinesses();
+}
+
+// Render businesses
+function renderBusinesses() {
+  const area = document.getElementById("contentArea");
+  area.innerHTML = "";
+  const biz = planets[currentPlanet].businesses;
+  biz.forEach((b, i) => {
+    const owned = ownership[currentPlanet][i].count;
+    const hasMgr = ownership[currentPlanet][i].hasManager;
+    const cost = nextCost(currentPlanet, i);
+    const card = document.createElement("div");
+    card.className = "business-card";
+    card.innerHTML = `
+      <div class="icon">${b.icon}</div>
+      <div style="font-weight:bold;font-size:18px;">${b.n}</div>
+      <div class="owned">${owned}</div>
+      <div>Cost: $${notate(cost)}</div>
+      <div class="progress"><div class="progress-bar" style="width:${Math.min(100, money.div(cost).mul(100))}%"></div></div>
+      <button onclick="buyBusiness(${currentPlanet},${i})" ${money.lt(cost) ? 'disabled' : ''}>Buy</button>
+      <button class="manager-btn" ${hasMgr ? 'disabled' : ''} onclick="buyManager(${currentPlanet},${i})">
+        ${hasMgr ? '✓ ' + b.manName : 'Mgr $'+notate(new Decimal(b.man))}
+      </button>
+    `;
+    area.appendChild(card);
+  });
+}
+
+// Initial setup
+renderPlanetTabs();
+</script>
+</body>
+</html>
